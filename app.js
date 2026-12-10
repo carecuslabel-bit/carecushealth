@@ -100,13 +100,13 @@ const PROFILES = {
     R('Kinésithérapie', 'salle', { v: 120, ach: 1.5, occ: [[9, 12, 4], [14, 17, 4]] }),
     R('Hall', 'bureau', { v: 180, ach: 3, occ: [[8, 19, 6]] })
   ],
-  creche: [
-    R('Salle de sieste', 'lit', { v: 95, ach: 0.6, g: 8, occ: [[12.5, 15, 16]], air: [[15.1, 15.6, 6]], start: 520 }),
-    R('Section des grands', 'salle', { v: 170, ach: 1.1, g: 8, occ: [[8, 11.5, 19], [15.5, 18, 17]], air: [[10, 10.4, 5]] }),
-    R('Bureau', 'bureau', { v: 45, ach: 1.4, occ: [[8, 17.5, 1.5]] }),
-    R('Salle de repas', 'table', { v: 110, ach: 1.2, g: 9, occ: [[11.25, 12.4, 24], [15.5, 16.2, 22]], air: [[12.4, 13, 5]] }),
-    R('Section des bébés', 'salon', { v: 130, ach: 1.3, g: 8, occ: [[7.75, 18, 13]] }),
-    R('Motricité', 'salle', { v: 160, ach: 2, g: 10, occ: [[9.5, 11, 14], [16, 17, 10]] })
+  smr: [
+    R('Chambre double', 'lit', { v: 62, ach: 0.8, occ: [[0, 8.5, 2], [13, 14, 2], [20, 24, 2]], air: [[8.5, 9.5, 4]], start: 980 }),
+    R('Salle de groupe', 'salon', { v: 150, ach: 1.5, occ: [[10, 11.5, 12], [14.5, 16, 12]] }),
+    R('Bureau médical', 'bureau', { v: 45, ach: 1.6, occ: [[8, 18, 2]] }),
+    R('Salle à manger', 'table', { v: 280, ach: 1.8, occ: [[7.5, 8.75, 22], [12, 13.25, 36], [18.75, 19.75, 30]], air: [[13.3, 14, 5]] }),
+    R('Rééducation', 'salle', { v: 320, ach: 1.5, g: 26, occ: [[9, 12, 16], [14, 17, 16]], air: [[12, 12.7, 5]] }),
+    R('Ergothérapie', 'table', { v: 110, ach: 1.6, g: 20, occ: [[9, 12, 6], [14, 17, 6]] })
   ],
   esms: [
     R('Espace d’apaisement', 'salon', { v: 35, ach: 0.7, occ: [[10, 11.5, 2], [14.5, 16, 2]] }),
@@ -344,7 +344,7 @@ function initApps() {
   const el = $('#apps');
   $$('[role=tab]', el).forEach(t => { const k = t.dataset.k, p = $(`[role=tabpanel][data-k="${k}"]`, el); t.id = 'at-' + k; t.type = 'button'; p.id = 'ap-' + k; p.tabIndex = 0; t.setAttribute('aria-controls', p.id); p.setAttribute('aria-labelledby', t.id); });
   showApp = bindTabs($('[role=tablist]', el));
-  const day = { creches: simulate({ v: 95, ach: 0.75, g: 8.5, occ: [[11.6, 12.4, 10], [12.5, 15, 15]], air: [[15.1, 15.6, 6]] }), 'medico-social': PROFILES.esms[1].s };
+  const day = { smr: PROFILES.smr[4].s, 'medico-social': PROFILES.esms[1].s };
   Object.entries(day).forEach(([k, d]) => lineChart($('#c-' + k), { x: [6, 22], y: [400, 2400], yt: [400, 800, 1200, 1600, 2000, 2400], xt: [6, 10, 14, 18, 22], xf: hf, xl: hm, lines: CO2, series: [{ d, x0: 0, dx: 1 / 12 }], label: 'CO₂ simulé sur une journée' }));
 }
 function initEco() {

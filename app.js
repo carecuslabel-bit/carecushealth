@@ -258,7 +258,7 @@ const SHOTS = [
   ['Préparer', 'scenarios', 'Bibliothèque de scénarios avec résidents concernés, actions et ressources manquantes', 'Choisir un scénario prêt à l’emploi', 'Chaque carte résume la situation : résidents concernés, actions prévues, rôles mobilisés. Une étiquette rouge prévient quand un moyen manque ou qu’un protocole n’est pas validé.'],
   ['Déclencher', 'declenchement', 'Écran de déclenchement d’une canicule avec aperçu des actions et des ressources', 'Voir les effets avant de lancer', 'Zone, niveau, responsable, mode exercice ou événement réel. Le moteur annonce aussitôt 42 résidents, 51 actions et 20 professionnels, répartis par métier.'],
   ['Agir', 'telephone', 'Application soignant : tâches d’une aide-soignante pendant un exercice canicule', 'Recevoir seulement ses propres actions', 'L’aide-soignante voit ses chambres, ses résidents, l’heure limite et la priorité. Elle confirme, signale un problème ou ouvre la fiche réflexe, sans chercher dans un classeur.'],
-  ['Piloter', 'pilotage', 'Console de pilotage : 53 % des actions terminées, 4 en retard, 1 bloquée', 'Repérer ce qui coince', 'Après 34 minutes, 27 actions sont terminées, 4 sont en retard et 1 est bloquée : un climatiseur ne démarre pas. La cellule de crise le voit sans passer un seul appel.'],
+  ['Piloter', 'pilotage', 'Console de pilotage : 53 % des actions terminées, 3 en retard, 1 bloquée', 'Repérer ce qui coince', 'Après 34 minutes, 27 actions sont terminées, 3 sont en retard et 1 est bloquée : un climatiseur ne démarre pas. La cellule de crise le voit sans passer un seul appel.'],
   ['Apprendre', 'retex', 'Page Retours d’expérience avec l’historique des exercices fictifs', 'Comparer les exercices', 'Actions terminées, délai de première action, participants : chaque exercice laisse un rapport. Les recommandations sont suivies jusqu’à l’exercice suivant.']
 ];
 function initShots() {
@@ -426,7 +426,7 @@ function mountProto(root) {
     busy = true; msg.textContent = 'Chargement du prototype…';
     try {
       const src = await protoSource();
-      frame = document.createElement('iframe'); frame.title = 'Prototype CARECUS'; frame.allow = 'fullscreen'; frame.src = src + view; box.replaceChildren(frame);
+      frame = document.createElement('iframe'); frame.title = 'Prototype CARECUS'; frame.name = 'carecus:' + lang; frame.allow = 'fullscreen'; frame.src = src + view; box.replaceChildren(frame);
     } catch (err) { msg.textContent = 'Le prototype n’a pas pu se charger. Mettez votre navigateur à jour, puis réessayez.'; }
     busy = false;
   };
@@ -547,7 +547,9 @@ function setLang(l) {
     s.onload = () => { indexDict(); setLang('en'); }; document.head.append(s); return;
   }
   watch.disconnect(); lang = l === 'en' ? 'en' : 'fr';
-  document.documentElement.lang = lang; localize(document.body); setTitle();
+  document.documentElement.lang = lang;
+  // Le prototype incrusté suit la langue du site.
+  $$('.pframe iframe').forEach(f => f.contentWindow.postMessage({ carecus: 'lang', lang }, '*')); localize(document.body); setTitle();
   $$('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
   if (lang === 'en') watch.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   try { localStorage.setItem('carecus-lang', lang); } catch (e) { /* stockage indisponible : le choix vaut pour cette visite */ }

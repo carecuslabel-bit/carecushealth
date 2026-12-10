@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://carecuslabel-bit.github.io/carecushealth/sitemap.xml

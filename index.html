@@ -1182,13 +1182,16 @@ function initContact() {
     if (!CONFIG.formId) return say(false, 'L’envoi n’est pas encore activé sur ce site. Votre message n’a pas été transmis ; votre saisie est conservée dans la page.');
     const label = { message: 'Question', demo: 'Démonstration', partenariat: 'Partenariat' }[data.objet], old = go.textContent;
     sending = true; go.disabled = true; go.textContent = 'Envoi en cours…';
+    // Le service d'envoi peut être lent : on rassure après 5 s, on abandonne après 2 min.
+    const ctl = new AbortController(), limit = setTimeout(() => ctl.abort(), 120000);
+    const wait = setTimeout(() => { res.className = 'full fmsg ok'; res.textContent = 'L’envoi prend un peu plus de temps que d’habitude. Gardez cette page ouverte, une confirmation va s’afficher.'; }, 5000);
     try {
-      const r = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(CONFIG.formId), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...data, _subject: `[Site CARECUS] ${label} – ${data.organisme}`, _template: 'table' }) });
+      const r = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(CONFIG.formId), { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...data, _subject: `[Site CARECUS] ${label} – ${data.organisme}`, _template: 'table' }) });
       const j = await r.json();
       if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || 'Réponse ' + r.status);
-      const k = data.objet; f.reset(); setKind(k); say(true, 'Merci, votre message est envoyé. Nous vous répondrons par e-mail.');
-    } catch (err) { say(false, 'Le message n’a pas pu être envoyé. Votre saisie est conservée : vérifiez votre connexion, puis réessayez.'); }
-    finally { sending = false; go.disabled = false; go.textContent = old; }
+      clearTimeout(wait); const k = data.objet; f.reset(); setKind(k); say(true, 'Merci, votre message est envoyé. Nous vous répondrons par e-mail.');
+    } catch (err) { say(false, err.name === 'AbortError' ? 'Le service d’envoi ne répond pas. Votre message est peut-être parti sans confirmation. Votre saisie est conservée : réessayez dans quelques minutes.' : 'Le message n’a pas pu être envoyé. Votre saisie est conservée : vérifiez votre connexion, puis réessayez.'); }
+    finally { clearTimeout(wait); clearTimeout(limit); sending = false; go.disabled = false; go.textContent = old; }
   });
 }
 

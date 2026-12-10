@@ -644,7 +644,8 @@ form.f{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;font-family:var(
 /* ================= CONFIGURATION À MODIFIER ICI ================= */
 const CONFIG = {
   // Identifiant ou adresse FormSubmit qui reçoit les messages. Vide : rien n'est envoyé.
-  formId: '',
+  // Adresse encodée en base64 pour limiter la collecte par les robots ; à remplacer par l'identifiant FormSubmit.
+  formId: atob('Y2FyZWN1c2xhYmVsQGdtYWlsLmNvbQ=='),
   // Coordonnées affichées sur la page Contact (laisser vide pour masquer).
   contact: { email: '', telephone: '', adresse: 'ILIS, Université de Lille, 42 rue Ambroise Paré, 59120 Loos' },
   // photo : facultative, au format data:image/jpeg;base64,...
